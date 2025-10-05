@@ -1,4 +1,4 @@
-use std::{env, fs, process};
+use std::{env, error::Error, fs, process};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -7,9 +7,19 @@ fn main() {
         process::exit(1);
     });
 
-    let contents =
-        fs::read_to_string(config.file_path).expect("should have been able to read file_path");
-    println!("contents {contents}")
+    println!("Searching for {} in {}", config.query, config.file_path);
+    if let Err(e) = run(config) {
+        println!("Application error: {e}");
+        process::exit(1);
+    }
+}
+
+fn run(config: Config) -> Result<(), Box<dyn Error>> {
+    let contents = fs::read_to_string(config.file_path)?;
+
+    println!("contents {contents}");
+
+    Ok(())
 }
 
 struct Config {
@@ -21,7 +31,7 @@ impl Config {
     fn build(args: &[String]) -> Result<Config, String> {
         if args.len() != 3 {
             return Err(format!(
-                "minigrep expects 2 arguments: minigrep <query> <file_path>. Got {}: {:?}",
+                "minigrep expects 3 arguments got {}: {:?}",
                 args.len(),
                 args
             ));
@@ -29,7 +39,6 @@ impl Config {
         let file_path = args[2].clone();
         let query = args[1].clone();
 
-        println!("Searching for {} in {}", query, file_path);
         Ok(Config { query, file_path })
     }
 }
