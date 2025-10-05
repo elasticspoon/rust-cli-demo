@@ -1,3 +1,4 @@
+use demo_minigrep::search;
 use std::{env, error::Error, fs, process};
 
 fn main() {
@@ -7,7 +8,6 @@ fn main() {
         process::exit(1);
     });
 
-    println!("Searching for {} in {}", config.query, config.file_path);
     if let Err(e) = run(config) {
         println!("Application error: {e}");
         process::exit(1);
@@ -17,7 +17,9 @@ fn main() {
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let contents = fs::read_to_string(config.file_path)?;
 
-    println!("contents {contents}");
+    for line in search(&config.query, &contents) {
+        println!("{line}")
+    }
 
     Ok(())
 }
