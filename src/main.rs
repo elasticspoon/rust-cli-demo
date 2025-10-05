@@ -2,7 +2,7 @@ use std::{env, fs};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let config = parse_config(&args);
+    let config = Config::new(&args);
 
     let contents =
         fs::read_to_string(config.file_path).expect("should have been able to read file_path");
@@ -14,17 +14,19 @@ struct Config {
     file_path: String,
 }
 
-fn parse_config(args: &[String]) -> Config {
-    if args.len() != 3 {
-        panic!(
-            "minigrep expects 2 arguments: minigrep <query> <file_path>. Got {}: {:?}",
-            args.len(),
-            args
-        )
-    }
-    let file_path = args[2].clone();
-    let query = args[1].clone();
+impl Config {
+    fn new(args: &[String]) -> Config {
+        if args.len() != 3 {
+            panic!(
+                "minigrep expects 2 arguments: minigrep <query> <file_path>. Got {}: {:?}",
+                args.len(),
+                args
+            )
+        }
+        let file_path = args[2].clone();
+        let query = args[1].clone();
 
-    println!("Searching for {} in {}", query, file_path);
-    Config { query, file_path }
+        println!("Searching for {} in {}", query, file_path);
+        Config { query, file_path }
+    }
 }
