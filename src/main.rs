@@ -1,4 +1,4 @@
-use std::env;
+use std::{env, fs};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -9,8 +9,10 @@ fn main() {
             args
         )
     }
-    let query = &args[1];
     let file_path = &args[2];
+    let query = &args[1];
+    println!("Searching for {} in {}", query, file_path);
 
-    println!("Searching for {} in {}", query, file_path)
+    let contents = fs::read_to_string(file_path).expect("should have been able to read file_path");
+    println!("contents {contents}")
 }
